@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Intelligent local media startUP — ระบบบริหารจัดการองค์กรสื่อท้องถิ่น</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css?v=20260828n" />
+</head>
+<body>
+  <!-- ===================== หน้าเข้าสู่ระบบ ===================== -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="logo.png?v=20260704v" class="login-logo-img" alt="Intelligent local media startUP" />
+        <p>ระบบบริหารจัดการองค์กรสื่อท้องถิ่น</p>
+      </div>
+      <p class="login-sub">เลือกวิธีเข้าสู่ระบบ</p>
+      <div id="google-btn" class="google-btn-wrap"></div>
+      <div id="login-or" class="login-or">— หรือ Freelance เข้าด้วยอีเมล —</div>
+      <form id="login-form" class="login-form" autocomplete="on">
+        <div class="field"><label>อีเมล</label><input id="login-email" type="email" required placeholder="you@email.com" autocomplete="username" /></div>
+        <div class="field"><label>รหัสผ่าน</label><input id="login-password" type="password" required placeholder="รหัสผ่าน" autocomplete="current-password" /></div>
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%">เข้าสู่ระบบ</button>
+      </form>
+      <div id="change-pw-form" class="login-form hidden"></div>
+      <div id="login-status" class="login-status"></div>
+      <p class="login-foot">Time Young / HŌME เข้าด้วย Google · Freelance เข้าด้วยอีเมล (รหัสแรก 1234)</p>
+    </div>
+    <div class="login-bg-grad"></div>
+  </div>
+
+  <!-- ===================== หน้ารออนุมัติ ===================== -->
+  <div id="pending-screen" class="login-screen hidden">
+    <div class="login-card" id="pending-card"></div>
+    <div class="login-bg-grad"></div>
+  </div>
+
+  <!-- ===================== หน้าเลือกองค์กร ===================== -->
+  <div id="org-picker" class="login-screen hidden">
+    <div class="login-card hub-card">
+      <img src="logo.png?v=20260704v" class="login-logo-img" alt="Intelligent local media startUP" />
+      <p class="hub-sub">ระบบบริหารจัดการองค์กรสื่อท้องถิ่น<br>เลือกองค์กรของคุณเพื่อเข้าใช้งาน</p>
+      <div id="org-picker-grid" class="org-picker-grid"></div>
+    </div>
+    <div class="login-bg-grad"></div>
+  </div>
+
+  <!-- ===================== แอปหลัก ===================== -->
+  <div id="app" class="app hidden">
+    <!-- แถบบน -->
+    <header class="topbar">
+      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="เมนู"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-brand">
+        <img src="logo.png?v=20260704v" class="brand-logo" alt="Intelligent local media startUP" />
+        <span class="brand-name">Intelligent local media <b>startUP</b></span>
+      </div>
+      <div class="topbar-right">
+        <span id="org-badge" class="org-badge hidden"></span>
+        <span id="clock" class="clock"></span>
+        <div class="user-chip" id="user-chip">
+          <img id="user-pic" alt="" />
+          <div class="user-meta">
+            <span id="user-name"></span>
+            <span id="user-role" class="role-badge"></span>
+          </div>
+        </div>
+        <button id="btn-switch-org" class="icon-btn hidden" title="สลับองค์กร" onclick="openSwitchOrg()"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <button id="btn-theme" class="icon-btn" title="สลับโหมดสว่าง/มืด" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+        <div class="notif-wrap">
+          <button id="btn-notif" class="icon-btn" title="แจ้งเตือน"><i class="fa-regular fa-bell"></i><span id="notif-badge" class="notif-badge hidden">0</span></button>
+          <div id="notif-panel" class="notif-panel hidden"></div>
+        </div>
+        <button id="btn-logout" class="icon-btn" title="ออกจากระบบ"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- เมนูซ้าย -->
+      <aside id="sidebar" class="sidebar">
+        <nav>
+          <div id="side-orgswitch" class="side-orgswitch" style="display:none"></div>
+          <a class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i><span>แดชบอร์ด</span></a>
+          <a class="nav-item" data-view="kanban"><i class="fa-solid fa-table-columns"></i><span>งาน (Kanban)</span></a>
+          <a class="nav-item" data-view="equipment"><i class="fa-solid fa-camera"></i><span>อุปกรณ์ &amp; การจอง</span></a>
+          <a class="nav-item" data-view="analytics"><i class="fa-solid fa-chart-line"></i><span>วิเคราะห์โซเชียล</span></a>
+          <a class="nav-item" data-view="hr"><i class="fa-solid fa-users-gear"></i><span>บุคคล (HR)</span></a>
+          <a class="nav-item" data-view="ai"><i class="fa-solid fa-wand-magic-sparkles"></i><span>วิเคราะห์ด้วย AI</span></a>
+          <a class="nav-item" data-view="finance"><i class="fa-solid fa-folder-open"></i><span>เอกสารFreelance</span></a>
+          <a class="nav-item" id="nav-orgs" data-view="orgs" style="display:none"><i class="fa-solid fa-sitemap"></i><span>จัดการองค์กร</span></a>
+          <a class="nav-item" id="nav-compare" data-view="compare" style="display:none"><i class="fa-solid fa-chart-column"></i><span>เปรียบเทียบองค์กร</span></a>
+          <a class="nav-item" id="nav-trash" data-view="trash" style="display:none"><i class="fa-solid fa-trash-can"></i><span>ถังขยะ (กู้คืน)</span></a>
+        </nav>
+        <div class="sidebar-foot">
+          <span>Intelligent local media startUP</span>
+          <small>v1.0</small>
+          <div class="credits">
+            <small>Designer : Phattar Burarak</small>
+            <small>Developer : Apichart Promtes</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- ---------- แดชบอร์ด ---------- -->
+        <section id="view-dashboard" class="view active">
+          <div class="view-head"><h2><i class="fa-solid fa-gauge-high"></i> ภาพรวมองค์กร</h2><div class="view-actions"><button id="btn-print-report" class="btn btn-ghost hidden" onclick="openReportModal()"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงาน</button></div></div>
+          <div id="dash-controls"></div>
+          <div id="dash-extra"></div>
+          <div id="dash-charts" class="chart-grid">
+            <div class="card"><h3>ยอดวิวรวมตามแพลตฟอร์ม</h3><canvas id="chart-platform"></canvas></div>
+            <div class="card"><h3>สถานะงานทั้งหมด</h3><canvas id="chart-tasks"></canvas></div>
+            <div class="card"><h3>รายรับ-รายจ่าย (Finance)</h3><canvas id="chart-finance"></canvas></div>
+          </div>
+          <div id="exec-insight"></div>
+          <div class="stat-grid" id="stat-grid"></div>
+        </section>
+
+        <!-- ---------- Kanban ---------- -->
+        <section id="view-kanban" class="view">
+          <div class="view-head">
+            <h2><i class="fa-solid fa-table-columns"></i> กระดานงาน</h2>
+            <div class="view-actions">
+              <button id="btn-rep-tasks" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('tasks')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานละเอียด</button>
+              <select id="kanban-filter" class="select">
+                <option value="all">ทุกแผนก</option>
+                <option value="creative">ครีเอทีฟ</option>
+                <option value="sales">การขาย</option>
+                <option value="production">โปรดักชัน</option>
+                <option value="editing">ตัดต่อ</option>
+                <option value="admin">บริหาร/แอดมิน</option>
+                <option value="finance">การเงิน</option>
+                <option value="marketing">การตลาด</option>
+                <option value="hr">ฝ่ายบุคคล</option>
+              </select>
+              <button id="btn-add-task" class="btn btn-primary"><i class="fa-solid fa-plus"></i> เพิ่มงาน</button>
+            </div>
+          </div>
+          <div class="kanban" id="kanban-board"></div>
+        </section>
+
+        <!-- ---------- อุปกรณ์ ---------- -->
+        <section id="view-equipment" class="view">
+          <div class="view-head">
+            <h2><i class="fa-solid fa-camera"></i> อุปกรณ์ &amp; การจอง</h2>
+            <div class="view-actions">
+              <button id="btn-rep-equipment" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('equipment')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานละเอียด</button>
+              <button id="btn-equip-report" class="btn btn-ghost"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานอุปกรณ์</button>
+              <button id="btn-add-equipment" class="btn btn-ghost"><i class="fa-solid fa-plus"></i> เพิ่มอุปกรณ์</button>
+            </div>
+          </div>
+          <div class="equip-grid" id="equip-grid"></div>
+          <div class="card" style="margin-top:18px">
+            <h3>ประวัติการจองล่าสุด</h3>
+            <div class="table-wrap"><table class="data-table" id="bookings-table"></table></div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3><i class="fa-solid fa-screwdriver-wrench"></i> งานซ่อมบำรุง</h3>
+            <div class="table-wrap"><table class="data-table" id="maintenance-table"></table></div>
+          </div>
+        </section>
+
+        <!-- ---------- วิเคราะห์โซเชียล ---------- -->
+        <section id="view-analytics" class="view">
+          <div class="view-head">
+            <h2><i class="fa-solid fa-chart-line"></i> วิเคราะห์โซเชียล</h2>
+            <div class="view-actions">
+              <button id="btn-rep-social" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('social')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานละเอียด</button>
+              <button class="btn btn-ghost" onclick="navTo('ai')"><i class="fa-solid fa-wand-magic-sparkles"></i> วิเคราะห์คอนเทนต์ด้วย AI</button>
+            </div>
+          </div>
+          <div class="stat-grid" id="soc-stats"></div>
+          <div class="analytics-grid">
+            <div class="card"><h3>ยอดวิวตามแพลตฟอร์ม</h3><canvas id="chart-platform-views"></canvas>
+              <div class="soc-note">รวมจากยอดวิวจริงที่กรอกในหน้า “วิเคราะห์คอนเทนต์ด้วย AI” แยกตามแพลตฟอร์มของแต่ละโพสต์</div></div>
+            <div class="card"><h3>ความรู้สึกของผู้ชม (Sentiment)</h3><canvas id="chart-sentiment"></canvas>
+              <div id="soc-sentiment-sum" class="soc-sent-sum"></div></div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3><i class="fa-solid fa-comments"></i> ความคิดเห็นเด่น</h3>
+            <div id="soc-comments" class="soc-comments"></div>
+          </div>
+        </section>
+
+        <!-- ---------- บุคคล (HR) ---------- -->
+        <section id="view-hr" class="view">
+          <div class="view-head">
+            <h2><i class="fa-solid fa-users-gear"></i> บริหารบุคคล (HR)</h2>
+            <div class="view-actions" id="hr-actions"></div>
+          </div>
+          <div class="stat-grid" id="hr-stats"></div>
+          <div class="subtabs" id="hr-subtabs">
+            <button class="subtab active" data-sub="employees"><i class="fa-solid fa-id-card"></i> พนักงาน</button>
+            <button class="subtab" data-sub="leave"><i class="fa-solid fa-plane-departure"></i> การลา</button>
+            <button class="subtab" data-sub="attendance"><i class="fa-solid fa-clock"></i> ลงเวลา</button>
+            <button class="subtab" data-sub="access"><i class="fa-solid fa-user-shield"></i> คำขอ/สิทธิ์</button>
+            <button class="subtab" data-sub="report"><i class="fa-solid fa-chart-column"></i> รายงานสรุปรวม</button>
+          </div>
+          <div id="hr-panel-employees" class="hr-panel">
+            <div class="equip-grid" id="employees-grid"></div>
+          </div>
+          <div id="hr-panel-leave" class="hr-panel hidden">
+            <div class="card"><div class="table-wrap"><table class="data-table" id="leave-table"></table></div></div>
+          </div>
+          <div id="hr-panel-attendance" class="hr-panel hidden">
+            <div id="my-attendance"></div>
+            <div class="card" style="margin-top:14px"><h3>ประวัติการลงเวลา</h3><div class="table-wrap"><table class="data-table" id="attendance-table"></table></div></div>
+          </div>
+          <div id="hr-panel-access" class="hr-panel hidden">
+            <div class="card"><h3>คำขอเข้าใช้งาน &amp; กำหนดสิทธิ์ผู้ใช้</h3><div class="table-wrap"><table class="data-table" id="users-table"></table></div></div>
+          </div>
+          <div id="hr-panel-report" class="hr-panel hidden">
+            <div id="hr-report-panel"></div>
+          </div>
+        </section>
+
+        <!-- ---------- เปรียบเทียบองค์กร (Super Admin) ---------- -->
+        <section id="view-compare" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-chart-column"></i> เปรียบเทียบพัฒนาการระหว่างองค์กร</h2>
+            <div class="view-actions"><button class="btn btn-ghost" onclick="renderOrgCompare(true)"><i class="fa-solid fa-rotate"></i> รีเฟรช</button></div>
+          </div>
+          <div id="compare-panel"></div>
+        </section>
+
+        <!-- ---------- ถังขยะ (กู้คืนข้อมูลที่ลบ) ---------- -->
+        <section id="view-trash" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-trash-can"></i> ถังขยะ — กู้คืนข้อมูลที่ลบ</h2>
+            <div class="view-actions"><button class="btn btn-ghost" onclick="renderTrash(true)"><i class="fa-solid fa-rotate"></i> รีเฟรช</button></div>
+          </div>
+          <div id="trash-panel"></div>
+        </section>
+
+        <!-- ---------- จัดการองค์กร (Super Admin) ---------- -->
+        <section id="view-orgs" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-sitemap"></i> จัดการองค์กร (Super Admin)</h2></div>
+          <div class="card">
+            <h3><i class="fa-solid fa-building"></i> องค์กรทั้งหมด</h3>
+            <div class="doc-create"><button class="btn btn-primary" onclick="addOrg()"><i class="fa-solid fa-plus"></i> เพิ่มองค์กร</button></div>
+            <div class="table-wrap"><table class="data-table" id="orgs-table"></table></div>
+            <p class="soc-note">รหัสองค์กร = subdomain (เช่น a → a.yourdomain.com) ผู้ใช้ที่ล็อกอินผ่าน subdomain นั้นจะถูกจัดเข้าองค์กรนี้อัตโนมัติ</p>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3><i class="fa-solid fa-arrows-turn-right"></i> ย้าย / รวมข้อมูลข้ามองค์กร</h3>
+            <p class="soc-note">ใช้เมื่อข้อมูลถูกบันทึกไว้คนละรหัสกับองค์กรที่ต้องการ (เช่น <b>c</b> → <b>organization c</b>) ระบบจะย้ายพนักงาน/งาน/เอกสาร/การเงิน ฯลฯ ทั้งหมดจากรหัสต้นทางไปปลายทาง</p>
+            <div class="doc-create" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+              <div class="field" style="margin:0"><label>จากรหัส (ต้นทาง)</label><select id="remap-from" class="select" style="min-width:170px"></select></div>
+              <div class="field" style="margin:0"><label>ไปยังรหัส (ปลายทาง)</label><select id="remap-to" class="select" style="min-width:170px"></select></div>
+              <button class="btn btn-primary" onclick="remapOrg()"><i class="fa-solid fa-arrows-turn-right"></i> ย้ายข้อมูล</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3><i class="fa-solid fa-users-gear"></i> ผู้ใช้ทั้งหมด (ทุกองค์กร)</h3>
+            <div class="table-wrap"><table class="data-table" id="all-users-table"></table></div>
+          </div>
+        </section>
+
+        <!-- ---------- วิเคราะห์ด้วย AI ---------- -->
+        <section id="view-ai" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-wand-magic-sparkles"></i> วิเคราะห์คอนเทนต์ด้วย AI</h2><div class="view-actions"><button class="btn btn-ghost" onclick="checkAIStatus()"><i class="fa-solid fa-stethoscope"></i> ตรวจสถานะ AI</button><button id="btn-rep-ai" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('ai')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงาน</button></div></div>
+          <div class="analytics-grid">
+            <div class="card">
+              <h3>ใส่ลิงก์สื่อที่เผยแพร่ + สถิติ</h3>
+              <form id="ai-form" class="ai-form">
+                <div class="field"><label>URL ของโพสต์/คลิป</label><input name="url" type="url" placeholder="วาง URL จาก Facebook / TikTok / YouTube / Instagram" required /></div>
+                <div class="field"><label>ประเภทคอนเทนต์</label>
+                  <select name="content_type" class="select">
+                    <option value="คลิปวิดีโอ">คลิปวิดีโอ</option><option value="Reel/คลิปสั้น">Reel/คลิปสั้น</option>
+                    <option value="รูปภาพ/อัลบั้ม">รูปภาพ/อัลบั้ม</option><option value="ไลฟ์สด">ไลฟ์สด</option><option value="อื่นๆ">อื่นๆ</option>
+                  </select>
+                </div>
+                <div class="field"><label>กลุ่มเป้าหมาย</label><input name="audience" type="text" value="คนรุ่นใหม่ 18-24 ปี ทั้งในและนอกพื้นที่จังหวัด" /></div>
+                <div class="field"><label>สรุปเนื้อหาคลิป (ช่วยให้ AI ให้คะแนน VP แม่นยำขึ้น)</label><textarea name="content_note" rows="3" placeholder="เล่าสั้น ๆ ว่าคลิปพูดเรื่องอะไร มีใคร ฉากไหน ข้อความหลักคืออะไร — ยิ่งละเอียด AI ยิ่งประเมินตรง"></textarea></div>
+                <div class="field"><label><i class="fa-solid fa-wand-magic-sparkles"></i> ดึงสถิติจากภาพ Insights (AI อ่านให้อัตโนมัติ)</label>
+                  <input type="file" accept="image/*" id="ai-insight-input" style="display:none">
+                  <div id="ai-insight-box" class="att-selfie-box" style="min-height:96px"><i class="fa-solid fa-chart-column"></i><span>แตะเพื่ออัปโหลด/ถ่ายภาพหน้า Insights ของโพสต์ → AI อ่านตัวเลขเติมให้อัตโนมัติ</span></div>
+                  <div class="soc-note">Reach / Impressions / Saves / CTR เป็นข้อมูลส่วนตัว ดึงจากลิงก์ไม่ได้ — แคปหน้า Insights/Studio มาให้ AI อ่านแทน (แล้วตรวจแก้ก่อนวิเคราะห์)</div>
+                </div>
+                <div class="ai-metrics">
+                  <label>Reach<input name="reach" type="number" min="0" placeholder="0" /></label>
+                  <label>Impressions<input name="impressions" type="number" min="0" placeholder="0" /></label>
+                  <label>ยอดวิว<input name="views" type="number" min="0" placeholder="0" /></label>
+                  <label>ไลก์<input name="likes" type="number" min="0" placeholder="0" /></label>
+                  <label>คอมเมนต์<input name="comments" type="number" min="0" placeholder="0" /></label>
+                  <label>แชร์<input name="shares" type="number" min="0" placeholder="0" /></label>
+                  <label>บันทึก<input name="saves" type="number" min="0" placeholder="0" /></label>
+                  <label>เวลาดูเฉลี่ย(วิ)<input name="watch_time" type="number" min="0" placeholder="0" /></label>
+                  <label>CTR (%)<input name="ctr" type="number" min="0" step="0.1" placeholder="0" /></label>
+                </div>
+                <div class="ai-er-live" id="ai-er-live"><i class="fa-solid fa-gauge-high"></i> Engagement Rate โดยประมาณ: <b>—</b> <span class="ai-er-hint"></span></div>
+                <div id="ai-vp" class="vp-box"></div>
+                <div class="vp-gate" id="ai-vp-gate"></div>
+                <button type="submit" class="btn btn-primary" id="ai-submit"><i class="fa-solid fa-wand-magic-sparkles"></i> วิเคราะห์ด้วย AI</button>
+              </form>
+            </div>
+            <div class="card" id="ai-result-card">
+              <h3>ผลการวิเคราะห์</h3>
+              <div id="ai-result"><div class="empty">ใส่ลิงก์และสถิติทางซ้าย แล้วกด “วิเคราะห์ด้วย AI”</div></div>
+            </div>
+          </div>
+          <div id="ai-dash" style="margin-top:18px"></div>
+          <div class="card" style="margin-top:18px">
+            <h3>ประวัติการวิเคราะห์</h3>
+            <div class="table-wrap"><table class="data-table" id="ai-history"></table></div>
+          </div>
+        </section>
+        <!-- ---------- การเงิน (Finance) ---------- -->
+        <section id="view-finance" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-folder-open"></i> เอกสาร (การเงิน + การตลาด)</h2><div class="view-actions"><button id="btn-rep-finance" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('finance')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานละเอียด</button></div></div>
+          <div class="stat-grid" id="fin-stats"></div>
+          <div class="subtabs" id="fin-subtabs">
+            <button class="subtab active" data-fin="income"><i class="fa-solid fa-arrow-down"></i> รายรับ</button>
+            <button class="subtab" data-fin="employ"><i class="fa-solid fa-file-signature"></i> จ้างงาน</button>
+            <button class="subtab" data-fin="loan"><i class="fa-solid fa-hand-holding-dollar"></i> สัญญาเงินกู้</button>
+            <button class="subtab" data-fin="expense"><i class="fa-solid fa-arrow-up"></i> รายจ่าย</button>
+            <button class="subtab" data-fin="payroll"><i class="fa-solid fa-money-check-dollar"></i> จ่ายเงินเดือน</button>
+            <button class="subtab" data-fin="asset"><i class="fa-solid fa-building-columns"></i> งบลงทุน</button>
+            <button class="subtab" data-fin="mkt_ops"><i class="fa-solid fa-bullhorn"></i> การตลาด</button>
+            <button class="subtab" data-fin="mkt_report"><i class="fa-solid fa-chart-line"></i> รายงานการตลาด</button>
+            <button class="subtab" data-fin="analysis"><i class="fa-solid fa-chart-line"></i> วิเคราะห์</button>
+            <button class="subtab" data-fin="report"><i class="fa-solid fa-chart-pie"></i> รายงาน</button>
+            <button class="subtab" data-fin="receipt"><i class="fa-solid fa-receipt"></i> ถ่ายใบเสร็จ (AI)</button>
+          </div>
+          <div id="fin-panel"></div>
+        </section>
+
+        <!-- ---------- การตลาด (Marketing) ---------- -->
+        <section id="view-marketing" class="view">
+          <div class="view-head"><h2><i class="fa-solid fa-bullhorn"></i> การตลาด (Marketing)</h2><div class="view-actions"><button id="btn-rep-marketing" class="btn btn-ghost rep-btn hidden" onclick="openDeptReport('marketing')"><i class="fa-solid fa-file-arrow-down"></i> พิมพ์รายงานละเอียด</button></div></div>
+          <div class="subtabs" id="mkt-subtabs">
+            <button class="subtab active" data-mkt="ops"><i class="fa-solid fa-list-check"></i> การดำเนินงาน</button>
+            <button class="subtab" data-mkt="report"><i class="fa-solid fa-chart-line"></i> รายงานผลแคมเปญ</button>
+          </div>
+          <div id="mkt-panel"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== Modal กลาง ===================== -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modal-title"></h3><button id="modal-close" class="icon-btn"><i class="fa-solid fa-xmark"></i></button></div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="app.js?v=20260828n"></script>
+</body>
+</html>

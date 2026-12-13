@@ -1,0 +1,12 @@
+# คุมแคช Cloudflare Pages — กันมือถือค้างเวอร์ชันเก่า
+# HTML: ห้ามแคช โหลดสดทุกครั้ง (จะได้ ?v= ล่าสุดเสมอ)
+/
+  Cache-Control: no-store, must-revalidate
+/index.html
+  Cache-Control: no-store, must-revalidate
+
+# ไฟล์ที่มี ?v= (app.js, styles.css) แคชได้ยาว เพราะเปลี่ยนเวอร์ชันทุกครั้งที่อัปเดต
+/app.js
+  Cache-Control: public, max-age=31536000
+/styles.css
+  Cache-Control: public, max-age=31536000

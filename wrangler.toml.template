@@ -1,0 +1,29 @@
+# ============================================================
+# wrangler.toml — Intelligent local media startUP
+# Cloudflare Pages + Functions + D1
+# คัดลอกไฟล์นี้เป็น wrangler.toml แล้วแก้ค่าที่มี <...> ให้เป็นของบัญชี/โดเมนคุณ
+# ============================================================
+name = "<PROJECT_NAME>"            # เช่น startup-domain1  (ห้ามซ้ำภายในบัญชี)
+compatibility_date = "2024-09-01"
+pages_build_output_dir = "public"
+
+# ---------- ฐานข้อมูล D1 ----------
+# 1) npx wrangler d1 create <DB_NAME>
+# 2) นำ database_id ที่ได้มาวางแทน <DB_ID>
+[[d1_databases]]
+binding = "DB"
+database_name = "<DB_NAME>"        # เช่น startup_db_1
+database_id = "<DB_ID>"
+
+# ---------- ตัวแปรสาธารณะ (ไม่ลับ) ----------
+[vars]
+GOOGLE_CLIENT_ID = "<GOOGLE_CLIENT_ID>"   # จาก Google Cloud Console (OAuth Client ID)
+ALLOWED_DOMAIN = ""                        # เช่น "company.com" = อนุญาตเฉพาะอีเมลโดเมนนี้ (เว้นว่าง = ทุกคนสมัครได้ รอ HR อนุมัติ)
+ALLOWED_EMAILS = ""                        # เช่น "a@gmail.com,b@gmail.com"
+ADMIN_EMAILS  = "<YOUR_ADMIN_EMAIL>"       # อีเมลผู้บริหารเริ่มต้น (ได้บทบาท executive อัตโนมัติ ของ subdomain ที่ล็อกอิน)
+SUPER_ADMINS  = "<YOUR_SUPER_ADMIN_EMAIL>" # ผู้ดูแลระบบสูงสุด (multi-tenant) — เห็นเมนู “จัดการองค์กร” จัดการทุกองค์กร/ย้ายผู้ใช้ได้
+
+# ---------- ค่าลับ (อย่าใส่ในไฟล์นี้!) ----------
+# ตั้งด้วยคำสั่ง (ต่อโปรเจกต์):
+#   npx wrangler pages secret put SESSION_SECRET --project-name <PROJECT_NAME>
+#   npx wrangler pages secret put GEMINI_API_KEY --project-name <PROJECT_NAME>   (ถ้าใช้ AI)

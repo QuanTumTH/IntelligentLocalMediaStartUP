@@ -1,0 +1,15 @@
+{
+  "name": "shotth-enterprise",
+  "version": "1.0.0",
+  "description": "ShotTH Enterprise — ระบบบริหารจัดการองค์กรสื่อท้องถิ่น (Cloudflare Pages + D1 + Google OAuth)",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public",
+    "db:init": "wrangler d1 execute shotth_enterprise --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute shotth_enterprise --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.78.0"
+  }
+}

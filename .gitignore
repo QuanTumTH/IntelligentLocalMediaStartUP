@@ -1,0 +1,26 @@
+# ---- build / tools ----
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+.DS_Store
+Thumbs.db
+
+# ---- config ที่มีค่าเฉพาะบัญชี (ใช้ wrangler.toml.template แทน) ----
+wrangler.toml
+
+# ---- ข้อมูลจริงของผู้ใช้/องค์กร (ห้ามขึ้น GitHub) ----
+backup-*.sql
+restore-*.sql
+exports_*/
+dashboard_*.html
+*.docx
+_*.json
+cur_*.json
+recent.json
+timeyoung.json
+timeyoung.js
+ty*.json
+
+# ---- ไฟล์ชั่วคราว ----
+_tail*
